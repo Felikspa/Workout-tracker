@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_theme.dart';
-import '../../../core/enums/muscle_enum.dart';
-import '../../../core/constants/muscle_groups.dart';
-import '../../../data/models/workout.dart';
-import '../../../data/database/database_helper.dart';
+import 'package:provider/provider.dart';
+import '../../app/theme/app_theme.dart';
+import '../../core/enums/muscle_enum.dart';
+import '../../core/constants/muscle_groups.dart';
+import '../../data/models/workout.dart';
+import '../../data/database/database_helper.dart';
+import '../settings/settings_provider.dart';
+import '../settings/translations.dart';
 import 'widgets/workout_card.dart';
 import 'widgets/auto_intensity_badge.dart';
 
@@ -77,8 +80,11 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final settings = Provider.of<SettingsProvider>(context);
+    
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,27 +95,45 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Today\'s Training',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _getTodayMuscleText(),
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        GestureDetector(
+                          onTap: () => _showEditWorkoutNameDialog(context, settings),
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  _todayWorkout?.name ?? AppTranslations.translate(context, 'todays_training'),
+                                  style: Theme.of(context).textTheme.headlineLarge,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.edit,
+                                size: 18,
+                                color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          _getTodayMuscleText(),
+                          style: TextStyle(
+                            color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   if (!_isRecording && _todayWorkout == null)
                     ElevatedButton(
                       onPressed: _startNewWorkout,
-                      child: const Text('Start'),
+                      child: Text(AppTranslations.translate(context, 'start')),
                     ),
                 ],
               ),
@@ -135,9 +159,9 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
                     Expanded(
                       child: TextButton(
                         onPressed: _cancelWorkout,
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(color: AppTheme.textTertiary),
+                        child: Text(
+                          AppTranslations.translate(context, 'cancel'),
+                          style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
                         ),
                       ),
                     ),
@@ -145,7 +169,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: _saveWorkout,
-                        child: const Text('Save'),
+                        child: Text(AppTranslations.translate(context, 'save')),
                       ),
                     ),
                   ],
@@ -157,14 +181,66 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
     );
   }
 
+  void _showEditWorkoutNameDialog(BuildContext context, SettingsProvider settings) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final controller = TextEditingController(text: _todayWorkout?.name ?? '');
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: isDark ? AppTheme.cardDark : AppTheme.cardLight,
+        title: Text(
+          AppTranslations.translate(context, 'workout_name'),
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+          ),
+          decoration: InputDecoration(
+            hintText: AppTranslations.translate(context, 'enter_workout_name'),
+            hintStyle: TextStyle(
+              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(AppTranslations.translate(context, 'cancel')),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              setState(() {
+                _todayWorkout = _todayWorkout?.copyWith(
+                  name: controller.text.isEmpty ? null : controller.text,
+                );
+              });
+              Navigator.pop(context);
+            },
+            child: Text(AppTranslations.translate(context, 'save')),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _getTodayMuscleText() {
     if (_todayWorkout != null && _todayWorkout!.muscleGroups.isNotEmpty) {
-      return _todayWorkout!.muscleGroups.map((m) => m.english).join(' + ');
+      // Get language from context
+      final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+      return _todayWorkout!.muscleGroups.map((m) => isEnglish ? m.english : m.chinese).join(' + ');
     }
-    return 'Ready to train';
+    return AppTranslations.translate(context, 'ready_to_train');
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -172,21 +248,21 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
           Icon(
             Icons.fitness_center_outlined,
             size: 64,
-            color: AppTheme.textTertiary,
+            color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
           ),
           const SizedBox(height: 16),
-          const Text(
-            'No workout scheduled for today',
+          Text(
+            AppTranslations.translate(context, 'no_workout_scheduled'),
             style: TextStyle(
-              color: AppTheme.textSecondary,
+              color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
               fontSize: 16,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Tap Start to begin recording',
+          Text(
+            AppTranslations.translate(context, 'tap_start_to_begin'),
             style: TextStyle(
-              color: AppTheme.textTertiary,
+              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
               fontSize: 14,
             ),
           ),
@@ -222,15 +298,18 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
   }
 
   Widget _buildMuscleSelector() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Select muscle groups for today:',
+          Text(
+            AppTranslations.translate(context, 'select_muscle_groups'),
             style: TextStyle(
-              color: AppTheme.textSecondary,
+              color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
               fontSize: 14,
             ),
           ),
@@ -258,7 +337,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
                     ),
                   ),
                   child: Text(
-                    muscle.english,
+                    isEnglish ? muscle.english : muscle.chinese,
                     style: TextStyle(
                       color: AppTheme.getMuscleColor(muscle),
                       fontWeight: FontWeight.w600,
@@ -284,7 +363,7 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
             }
           },
           icon: const Icon(Icons.add),
-          label: const Text('Add Exercise'),
+          label: Text(AppTranslations.translate(context, 'add_exercise')),
         ),
       ),
     );

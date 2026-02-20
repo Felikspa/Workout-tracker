@@ -120,6 +120,7 @@ class Exercise {
 class Workout {
   final String id;
   final DateTime date;
+  final String? name; // 自定义训练名称
   final List<MuscleGroup> muscleGroups;
   final List<Exercise> exercises;
   final String? notes;
@@ -128,6 +129,7 @@ class Workout {
   Workout({
     String? id,
     required this.date,
+    this.name,
     required this.muscleGroups,
     List<Exercise>? exercises,
     this.notes,
@@ -160,6 +162,7 @@ class Workout {
     return {
       'id': id,
       'date': date.toIso8601String(),
+      'name': name,
       'muscleGroups': muscleGroups.map((m) => m.index).toList(),
       'exercises': exercises.map((e) => e.toMap()).toList(),
       'notes': notes,
@@ -171,6 +174,7 @@ class Workout {
     return Workout(
       id: map['id'] as String,
       date: DateTime.parse(map['date'] as String),
+      name: map['name'] as String?,
       muscleGroups: (map['muscleGroups'] as List).map((m) => MuscleGroup.values[m as int]).toList(),
       exercises: (map['exercises'] as List?)?.map((e) => Exercise.fromMap(e as Map<String, dynamic>)).toList() ?? [],
       notes: map['notes'] as String?,
@@ -181,6 +185,7 @@ class Workout {
   Workout copyWith({
     String? id,
     DateTime? date,
+    String? name,
     List<MuscleGroup>? muscleGroups,
     List<Exercise>? exercises,
     String? notes,
@@ -189,6 +194,7 @@ class Workout {
     return Workout(
       id: id ?? this.id,
       date: date ?? this.date,
+      name: name ?? this.name,
       muscleGroups: muscleGroups ?? this.muscleGroups,
       exercises: exercises ?? this.exercises,
       notes: notes ?? this.notes,

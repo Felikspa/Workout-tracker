@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../data/models/workout.dart';
+import '../../settings/translations.dart';
 
 class WorkoutCard extends StatefulWidget {
   final Exercise exercise;
@@ -69,13 +70,63 @@ class _WorkoutCardState extends State<WorkoutCard> {
     });
   }
 
+  void _showEditExerciseNameDialog() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final controller = TextEditingController(text: widget.exercise.name);
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: isDark ? AppTheme.cardDark : AppTheme.cardLight,
+        title: Text(
+          'Exercise Name',
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+          ),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+          ),
+          decoration: InputDecoration(
+            hintText: 'Enter exercise name',
+            hintStyle: TextStyle(
+              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final updatedExercise = widget.exercise.copyWith(
+                name: controller.text,
+              );
+              widget.onUpdate(updatedExercise);
+              Navigator.pop(context);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -85,14 +136,33 @@ class _WorkoutCardState extends State<WorkoutCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                widget.exercise.name,
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: GestureDetector(
+                  onTap: _showEditExerciseNameDialog,
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          widget.exercise.name,
+                          style: TextStyle(
+                            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.edit,
+                        size: 14,
+                        color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -100,7 +170,7 @@ class _WorkoutCardState extends State<WorkoutCard> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  widget.exercise.muscleGroup.english,
+                  isEnglish ? widget.exercise.muscleGroup.english : widget.exercise.muscleGroup.chinese,
                   style: TextStyle(
                     color: AppTheme.getMuscleColor(widget.exercise.muscleGroup),
                     fontSize: 12,
@@ -114,12 +184,12 @@ class _WorkoutCardState extends State<WorkoutCard> {
           
           // Sets Table Header
           if (widget.exercise.sets.isNotEmpty) ...[
-            const Row(
+            Row(
               children: [
-                Expanded(flex: 2, child: Text('Weight', style: TextStyle(color: AppTheme.textTertiary, fontSize: 12))),
-                Expanded(flex: 2, child: Text('Reps', style: TextStyle(color: AppTheme.textTertiary, fontSize: 12))),
-                Expanded(flex: 2, child: Text('RPE', style: TextStyle(color: AppTheme.textTertiary, fontSize: 12))),
-                SizedBox(width: 40),
+                Expanded(flex: 2, child: Text(AppTranslations.translate(context, 'weight'), style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight, fontSize: 12))),
+                Expanded(flex: 2, child: Text(AppTranslations.translate(context, 'reps'), style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight, fontSize: 12))),
+                Expanded(flex: 2, child: Text(AppTranslations.translate(context, 'rpe'), style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight, fontSize: 12))),
+                const SizedBox(width: 40),
               ],
             ),
             const SizedBox(height: 8),
@@ -130,14 +200,14 @@ class _WorkoutCardState extends State<WorkoutCard> {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    Expanded(flex: 2, child: Text('${set.weight} kg', style: const TextStyle(color: AppTheme.textPrimary))),
-                    Expanded(flex: 2, child: Text('${set.reps}', style: const TextStyle(color: AppTheme.textPrimary))),
-                    Expanded(flex: 2, child: Text('${set.rpe}', style: const TextStyle(color: AppTheme.textPrimary))),
+                    Expanded(flex: 2, child: Text('${set.weight} kg', style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight))),
+                    Expanded(flex: 2, child: Text('${set.reps}', style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight))),
+                    Expanded(flex: 2, child: Text('${set.rpe}', style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight))),
                     SizedBox(
                       width: 40,
                       child: IconButton(
                         icon: const Icon(Icons.close, size: 16),
-                        color: AppTheme.textTertiary,
+                        color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                         onPressed: () => _removeSet(index),
                       ),
                     ),
@@ -146,7 +216,7 @@ class _WorkoutCardState extends State<WorkoutCard> {
               );
             }),
             const SizedBox(height: 8),
-            const Divider(color: AppTheme.surfaceDark),
+            Divider(color: isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight),
           ],
           
           const SizedBox(height: 8),
@@ -158,10 +228,11 @@ class _WorkoutCardState extends State<WorkoutCard> {
                 child: TextField(
                   controller: _weightController,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
+                  decoration: InputDecoration(
                     hintText: 'kg',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    hintStyle: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
               ),
@@ -170,10 +241,11 @@ class _WorkoutCardState extends State<WorkoutCard> {
                 child: TextField(
                   controller: _repsController,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    hintText: 'Reps',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
+                  decoration: InputDecoration(
+                    hintText: AppTranslations.translate(context, 'reps'),
+                    hintStyle: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
               ),
@@ -182,10 +254,11 @@ class _WorkoutCardState extends State<WorkoutCard> {
                 child: TextField(
                   controller: _rpeController,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    hintText: 'RPE',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  style: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
+                  decoration: InputDecoration(
+                    hintText: AppTranslations.translate(context, 'rpe'),
+                    hintStyle: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
                 ),
               ),

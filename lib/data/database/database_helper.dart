@@ -25,9 +25,17 @@ class DatabaseHelper {
     
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
+  }
+  
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Add name column to workouts table
+      await db.execute('ALTER TABLE workouts ADD COLUMN name TEXT');
+    }
   }
   
   Future<void> _onCreate(Database db, int version) async {
@@ -74,6 +82,7 @@ class DatabaseHelper {
       {
         'id': workout.id,
         'date': workout.date.toIso8601String(),
+        'name': workout.name,
         'muscleGroups': jsonEncode(workout.muscleGroups.map((m) => m.index).toList()),
         'exercises': jsonEncode(workout.exercises.map((e) => e.toMap()).toList()),
         'notes': workout.notes,
@@ -130,6 +139,7 @@ class DatabaseHelper {
     return await db.update(
       'workouts',
       {
+        'name': workout.name,
         'muscleGroups': jsonEncode(workout.muscleGroups.map((m) => m.index).toList()),
         'exercises': jsonEncode(workout.exercises.map((e) => e.toMap()).toList()),
         'notes': workout.notes,
@@ -161,6 +171,7 @@ class DatabaseHelper {
     return Workout(
       id: map['id'] as String,
       date: DateTime.parse(map['date'] as String),
+      name: map['name'] as String?,
       muscleGroups: muscleGroups,
       exercises: exercisesList.map((e) => _exerciseFromJson(e as Map<String, dynamic>)).toList(),
       notes: map['notes'] as String?,

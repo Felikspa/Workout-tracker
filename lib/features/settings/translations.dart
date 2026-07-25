@@ -88,6 +88,24 @@ class AppTranslations {
   }
 }
 
+// Custom localizations delegate
+class AppLocalizationsDelegate extends LocalizationsDelegate<AppTranslations> {
+  const AppLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) {
+    return ['en', 'zh'].contains(locale.languageCode);
+  }
+
+  @override
+  Future<AppTranslations> load(Locale locale) async {
+    return AppTranslations();
+  }
+
+  @override
+  bool shouldReload(AppLocalizationsDelegate old) => false;
+}
+
 // Helper extension for easy translation
 extension TranslateExtension on String {
   String tr(BuildContext context) {

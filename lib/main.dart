@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app/theme/app_theme.dart';
 import 'features/settings/settings_provider.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/settings/translations.dart';
 import 'features/calendar/calendar_screen.dart';
 import 'features/today/today_workout_screen.dart';
 import 'features/analysis/analysis_screen.dart';
@@ -41,9 +42,10 @@ class MuscleClockApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: settings.themeMode,
             locale: settings.locale,
-            localizationsDelegates: [
+            localizationsDelegates: const [
               DefaultMaterialLocalizations.delegate,
               DefaultWidgetsLocalizations.delegate,
+              AppLocalizationsDelegate(),
             ],
             home: const MainScreen(),
           );

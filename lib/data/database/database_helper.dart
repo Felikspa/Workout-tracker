@@ -243,6 +243,15 @@ class DatabaseHelper {
     }).toList();
   }
   
+  Future<int> deletePlan(String id) async {
+    final db = await database;
+    return await db.delete(
+      'training_plans',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+  
   // Settings operations
   Future<void> setSetting(String key, String value) async {
     final db = await database;

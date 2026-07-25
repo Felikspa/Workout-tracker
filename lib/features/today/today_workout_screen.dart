@@ -47,8 +47,25 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
   }
 
   void _saveWorkout() async {
+    // #region debug log
+    fetch('http://127.0.0.1:7243/ingest/2ea1056f-1fd5-4fb0-a307-a87fba47a2ef',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'today_workout_screen.dart:49',message:'_saveWorkout called',data:{todayWorkout:_todayWorkout?.name,isRecording:_isRecording},timestamp:Date.now()})}).catch(()=>{});
+    // #endregion
     if (_todayWorkout != null) {
-      await _db.insertWorkout(_todayWorkout!);
+      // #region debug log
+      fetch('http://127.0.0.1:7243/ingest/2ea1056f-1fd5-4fb0-a307-a87fba47a2ef',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'today_workout_screen.dart:54',message:'todayWorkout not null, checking existing',data:{date:_todayWorkout!.date.toString()},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      // Check if workout already exists
+      final existingWorkout = await _db.getWorkoutByDate(_todayWorkout!.date);
+      // #region debug log
+      fetch('http://127.0.0.1:7243/ingest/2ea1056f-1fd5-4fb0-a307-a87fba47a2ef',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'today_workout_screen.dart:57',message:'existingWorkout result',data:{exists:existingWorkout!=null},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      if (existingWorkout != null) {
+        // Update existing workout
+        await _db.updateWorkout(_todayWorkout!);
+      } else {
+        // Insert new workout
+        await _db.insertWorkout(_todayWorkout!);
+      }
       setState(() {
         _isRecording = false;
       });
@@ -214,12 +231,21 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
             child: Text(AppTranslations.translate(context, 'cancel')),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
+              final newName = controller.text.isEmpty ? null : controller.text;
               setState(() {
-                _todayWorkout = _todayWorkout?.copyWith(
-                  name: controller.text.isEmpty ? null : controller.text,
-                );
+                _todayWorkout = _todayWorkout?.copyWith(name: newName);
               });
+              // Save to database immediately if workout exists
+              if (_todayWorkout != null) {
+                final existingWorkout = await _db.getWorkoutByDate(_todayWorkout!.date);
+                if (existingWorkout != null) {
+                  await _db.updateWorkout(_todayWorkout!);
+                }
+              }
+              // #region debug log
+              fetch('http://127.0.0.1:7243/ingest/2ea1056f-1fd5-4fb0-a307-a87fba47a2ef',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'today_workout_screen.dart:238',message:'title saved to database',data:{newName:newName},timestamp:Date.now()})}).catch(()=>{});
+              // #endregion
               Navigator.pop(context);
             },
             child: Text(AppTranslations.translate(context, 'save')),
@@ -353,19 +379,90 @@ class _TodayWorkoutScreenState extends State<TodayWorkoutScreen> {
   }
 
   Widget _buildAddExerciseButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: TextButton.icon(
           onPressed: () {
-            if (_todayWorkout!.muscleGroups.isNotEmpty) {
-              _addExercise(_todayWorkout!.muscleGroups.first);
-            }
+            _showMuscleGroupSelector();
           },
           icon: const Icon(Icons.add),
           label: Text(AppTranslations.translate(context, 'add_exercise')),
         ),
       ),
+    );
+  }
+  
+  void _showMuscleGroupSelector() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppTheme.cardDark : AppTheme.cardLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppTranslations.translate(context, 'select_muscle_groups'),
+                style: TextStyle(
+                  color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  MuscleGroup.chest,
+                  MuscleGroup.back,
+                  MuscleGroup.legs,
+                  MuscleGroup.shoulders,
+                  MuscleGroup.arms,
+                ].map((muscle) {
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.pop(context);
+                      _addExercise(muscle);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.getMuscleColor(muscle).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: AppTheme.getMuscleColor(muscle),
+                          width: 1,
+                        ),
+                      ),
+                      child: Text(
+                        isEnglish ? muscle.english : muscle.chinese,
+                        style: TextStyle(
+                          color: AppTheme.getMuscleColor(muscle),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
     );
   }
 }

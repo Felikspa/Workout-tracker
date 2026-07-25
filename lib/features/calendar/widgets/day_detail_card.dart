@@ -15,6 +15,7 @@ class DayDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isToday = DateUtils.isSameDay(date, DateTime.now());
     final dayFormat = DateFormat('EEEE, MMM d');
     
@@ -22,7 +23,7 @@ class DayDetailCard extends StatelessWidget {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(12),
         border: isToday ? Border.all(color: AppTheme.accent, width: 1) : null,
       ),
@@ -37,8 +38,8 @@ class DayDetailCard extends StatelessWidget {
                 children: [
                   Text(
                     isToday ? 'Today' : dayFormat.format(date),
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
+                    style: TextStyle(
+                      color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -60,7 +61,7 @@ class DayDetailCard extends StatelessWidget {
                     color: AppTheme.accent.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Rest Day',
                     style: TextStyle(
                       color: AppTheme.accent,
@@ -73,16 +74,16 @@ class DayDetailCard extends StatelessWidget {
           ),
           if (workouts.isNotEmpty && !workouts.first.isRestDay) ...[
             const SizedBox(height: 16),
-            _buildStatsRow(),
+            _buildStatsRow(isDark),
           ],
           if (workouts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
                   'No workout recorded',
                   style: TextStyle(
-                    color: AppTheme.textTertiary,
+                    color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                     fontSize: 14,
                   ),
                 ),
@@ -93,7 +94,7 @@ class DayDetailCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsRow() {
+  Widget _buildStatsRow(bool isDark) {
     final workout = workouts.first;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -102,38 +103,41 @@ class DayDetailCard extends StatelessWidget {
           'Volume',
           '${(workout.totalVolume / 1000).toStringAsFixed(1)}k',
           Icons.fitness_center,
+          isDark,
         ),
         _buildStatItem(
           'Sets',
           '${workout.totalSets}',
           Icons.repeat,
+          isDark,
         ),
         _buildStatItem(
           'RPE',
           workout.averageRPE.toStringAsFixed(1),
           Icons.speed,
+          isDark,
         ),
       ],
     );
   }
 
-  Widget _buildStatItem(String label, String value, IconData icon) {
+  Widget _buildStatItem(String label, String value, IconData icon, bool isDark) {
     return Column(
       children: [
-        Icon(icon, color: AppTheme.textTertiary, size: 20),
+        Icon(icon, color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight, size: 20),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
         Text(
           label,
-          style: const TextStyle(
-            color: AppTheme.textTertiary,
+          style: TextStyle(
+            color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
             fontSize: 12,
           ),
         ),

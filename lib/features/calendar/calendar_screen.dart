@@ -6,7 +6,6 @@ import '../../../core/enums/muscle_enum.dart';
 import '../../../data/models/workout.dart';
 import '../../../data/database/database_helper.dart';
 import 'widgets/weekly_overview.dart';
-import 'widgets/muscle_recovery_radar.dart';
 import 'widgets/day_detail_card.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -53,8 +52,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +64,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                'Training Calendar',
+                'Muscle Clock',
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
             ),
@@ -96,8 +97,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 },
                 calendarStyle: CalendarStyle(
                   outsideDaysVisible: false,
-                  defaultTextStyle: const TextStyle(color: AppTheme.textPrimary),
-                  weekendTextStyle: const TextStyle(color: AppTheme.textSecondary),
+                  defaultTextStyle: TextStyle(color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
+                  weekendTextStyle: TextStyle(color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight),
                   todayDecoration: BoxDecoration(
                     border: Border.all(color: AppTheme.accent, width: 1),
                     shape: BoxShape.circle,
@@ -116,20 +117,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                headerStyle: const HeaderStyle(
+                headerStyle: HeaderStyle(
                   formatButtonVisible: false,
                   titleCentered: true,
                   titleTextStyle: TextStyle(
-                    color: AppTheme.textPrimary,
+                    color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
-                  leftChevronIcon: Icon(Icons.chevron_left, color: AppTheme.textPrimary),
-                  rightChevronIcon: Icon(Icons.chevron_right, color: AppTheme.textPrimary),
+                  leftChevronIcon: Icon(Icons.chevron_left, color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
+                  rightChevronIcon: Icon(Icons.chevron_right, color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight),
                 ),
-                daysOfWeekStyle: const DaysOfWeekStyle(
-                  weekdayStyle: TextStyle(color: AppTheme.textTertiary),
-                  weekendStyle: TextStyle(color: AppTheme.textTertiary),
+                daysOfWeekStyle: DaysOfWeekStyle(
+                  weekdayStyle: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
+                  weekendStyle: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
                 ),
                 calendarBuilders: CalendarBuilders(
                   defaultBuilder: (context, day, focusedDay) {
@@ -147,11 +148,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
             
             const SizedBox(height: 16),
             
-            // Recovery Radar
-            const Expanded(
-              child: MuscleRecoveryRadar(),
-            ),
-            
             // Day Detail Card
             if (_selectedDay != null)
               DayDetailCard(
@@ -165,6 +161,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildCalendarDay(DateTime day, {bool isToday = false, bool isSelected = false}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final workouts = _getWorkoutsForDay(day);
     final hasWorkout = workouts.isNotEmpty;
     final isRest = hasWorkout && workouts.first.isRestDay;
@@ -193,7 +190,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           style: TextStyle(
             color: isSelected 
                 ? AppTheme.primaryDark 
-                : AppTheme.textPrimary,
+                : isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
             fontWeight: isSelected || isToday ? FontWeight.bold : FontWeight.normal,
           ),
         ),

@@ -65,11 +65,13 @@ class _MuscleRecoveryRadarState extends State<MuscleRecoveryRadar> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -78,17 +80,17 @@ class _MuscleRecoveryRadarState extends State<MuscleRecoveryRadar> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Recovery Status',
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
+                  color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 20),
-                color: AppTheme.textTertiary,
+                color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                 onPressed: _loadRecoveryData,
               ),
             ],
@@ -96,21 +98,21 @@ class _MuscleRecoveryRadarState extends State<MuscleRecoveryRadar> {
           const SizedBox(height: 16),
           Expanded(
             child: _recoveryData.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'Start training to see recovery data',
-                      style: TextStyle(color: AppTheme.textTertiary),
+                      style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
                     ),
                   )
                 : RadarChart(
                     RadarChartData(
                       radarShape: RadarShape.polygon,
-                      radarBorderData: const BorderSide(
-                        color: AppTheme.surfaceDark,
+                      radarBorderData: BorderSide(
+                        color: isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight,
                         width: 1,
                       ),
-                      gridBorderData: const BorderSide(
-                        color: AppTheme.surfaceDark,
+                      gridBorderData: BorderSide(
+                        color: isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight,
                         width: 0.5,
                       ),
                       tickBorderData: const BorderSide(
@@ -128,8 +130,8 @@ class _MuscleRecoveryRadarState extends State<MuscleRecoveryRadar> {
                           positionPercentageOffset: 0.1,
                         );
                       },
-                      titleTextStyle: const TextStyle(
-                        color: AppTheme.textSecondary,
+                      titleTextStyle: TextStyle(
+                        color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
                         fontSize: 10,
                       ),
                       titlePositionPercentageOffset: 0.2,
@@ -170,8 +172,8 @@ class _MuscleRecoveryRadarState extends State<MuscleRecoveryRadar> {
                   const SizedBox(width: 4),
                   Text(
                     '${muscle.english}: ${recovery.toInt()}%',
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
+                    style: TextStyle(
+                      color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
                       fontSize: 11,
                     ),
                   ),

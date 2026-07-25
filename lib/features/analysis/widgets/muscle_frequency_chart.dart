@@ -66,20 +66,22 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Muscle Frequency',
             style: TextStyle(
-              color: AppTheme.textPrimary,
+              color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -88,18 +90,18 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
           Text(
             'This Month',
             style: TextStyle(
-              color: AppTheme.textTertiary,
+              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
               fontSize: 12,
             ),
           ),
           const SizedBox(height: 16),
           if (_frequency.isEmpty)
-            const Center(
+            Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Text(
                   'No training data yet',
-                  style: TextStyle(color: AppTheme.textTertiary),
+                  style: TextStyle(color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
                 ),
               ),
             )
@@ -129,8 +131,8 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
                                 muscles[value.toInt()].english.substring(0, 1),
-                                style: const TextStyle(
-                                  color: AppTheme.textTertiary,
+                                style: TextStyle(
+                                  color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                                   fontSize: 12,
                                 ),
                               ),
@@ -147,8 +149,8 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
                         getTitlesWidget: (value, meta) {
                           return Text(
                             value.toInt().toString(),
-                            style: const TextStyle(
-                              color: AppTheme.textTertiary,
+                            style: TextStyle(
+                              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                               fontSize: 10,
                             ),
                           );
@@ -176,9 +178,9 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildStatItem('Chest', _frequency[MuscleGroup.chest] ?? 0, _avgIntervals[MuscleGroup.chest]),
-                _buildStatItem('Back', _frequency[MuscleGroup.back] ?? 0, _avgIntervals[MuscleGroup.back]),
-                _buildStatItem('Legs', _frequency[MuscleGroup.legs] ?? 0, _avgIntervals[MuscleGroup.legs]),
+                _buildStatItem('Chest', _frequency[MuscleGroup.chest] ?? 0, _avgIntervals[MuscleGroup.chest], isDark),
+                _buildStatItem('Back', _frequency[MuscleGroup.back] ?? 0, _avgIntervals[MuscleGroup.back], isDark),
+                _buildStatItem('Legs', _frequency[MuscleGroup.legs] ?? 0, _avgIntervals[MuscleGroup.legs], isDark),
               ],
             ),
         ],
@@ -200,13 +202,13 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
     );
   }
 
-  Widget _buildStatItem(String label, int count, double? avgInterval) {
+  Widget _buildStatItem(String label, int count, double? avgInterval, bool isDark) {
     return Column(
       children: [
         Text(
           '$count times',
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
+          style: TextStyle(
+            color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -215,15 +217,15 @@ class _MuscleFrequencyChartState extends State<MuscleFrequencyChart> {
           avgInterval != null && avgInterval > 0 
               ? '~${avgInterval.toStringAsFixed(1)}d avg' 
               : '-',
-          style: const TextStyle(
-            color: AppTheme.textTertiary,
+          style: TextStyle(
+            color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
             fontSize: 11,
           ),
         ),
         Text(
           label,
-          style: const TextStyle(
-            color: AppTheme.textTertiary,
+          style: TextStyle(
+            color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
             fontSize: 10,
           ),
         ),

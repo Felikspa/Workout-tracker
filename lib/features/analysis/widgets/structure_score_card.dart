@@ -11,11 +11,13 @@ class StructureScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _getScoreColor().withOpacity(0.3),
@@ -27,10 +29,10 @@ class StructureScoreCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Structure Score',
                 style: TextStyle(
-                  color: AppTheme.textPrimary,
+                  color: isDark ? AppTheme.textPrimary : AppTheme.textPrimaryLight,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -66,7 +68,7 @@ class StructureScoreCard extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: totalScore / 100,
                     strokeWidth: 8,
-                    backgroundColor: AppTheme.surfaceDark,
+                    backgroundColor: isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight,
                     valueColor: AlwaysStoppedAnimation<Color>(_getScoreColor()),
                   ),
                 ),
@@ -84,7 +86,7 @@ class StructureScoreCard extends StatelessWidget {
                     Text(
                       'points',
                       style: TextStyle(
-                        color: AppTheme.textTertiary,
+                        color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                         fontSize: 12,
                       ),
                     ),
@@ -95,19 +97,19 @@ class StructureScoreCard extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           // Score Breakdown
-          _buildScoreRow('Frequency', totalScore > 20 ? 25 : 10, 25),
+          _buildScoreRow('Frequency', totalScore > 20 ? 25 : 10, 25, isDark),
           const SizedBox(height: 8),
-          _buildScoreRow('Intensity Stability', totalScore > 45 ? 25 : 15, 25),
+          _buildScoreRow('Intensity Stability', totalScore > 45 ? 25 : 15, 25, isDark),
           const SizedBox(height: 8),
-          _buildScoreRow('Recovery Match', totalScore > 70 ? 25 : 10, 25),
+          _buildScoreRow('Recovery Match', totalScore > 70 ? 25 : 10, 25, isDark),
           const SizedBox(height: 8),
-          _buildScoreRow('Balance', totalScore > 90 ? 25 : 5, 25),
+          _buildScoreRow('Balance', totalScore > 90 ? 25 : 5, 25, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildScoreRow(String label, int score, int maxScore) {
+  Widget _buildScoreRow(String label, int score, int maxScore, bool isDark) {
     final percentage = score / maxScore;
     return Row(
       children: [
@@ -115,8 +117,8 @@ class StructureScoreCard extends StatelessWidget {
           flex: 2,
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppTheme.textSecondary,
+            style: TextStyle(
+              color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
               fontSize: 12,
             ),
           ),
@@ -127,9 +129,9 @@ class StructureScoreCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: percentage,
-              backgroundColor: AppTheme.surfaceDark,
+              backgroundColor: isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight,
               valueColor: AlwaysStoppedAnimation<Color>(
-                percentage > 0.7 ? AppTheme.accent : AppTheme.textTertiary,
+                percentage > 0.7 ? AppTheme.accent : (isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight),
               ),
               minHeight: 6,
             ),
@@ -140,8 +142,8 @@ class StructureScoreCard extends StatelessWidget {
           width: 30,
           child: Text(
             '$score/$maxScore',
-            style: const TextStyle(
-              color: AppTheme.textTertiary,
+            style: TextStyle(
+              color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
               fontSize: 10,
             ),
             textAlign: TextAlign.right,

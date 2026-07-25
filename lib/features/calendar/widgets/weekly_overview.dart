@@ -44,6 +44,7 @@ class _WeeklyOverviewState extends State<WeeklyOverview> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final now = DateTime.now();
     final todayIndex = now.weekday - 1;
     
@@ -51,16 +52,16 @@ class _WeeklyOverviewState extends State<WeeklyOverview> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.cardDark,
+        color: isDark ? AppTheme.cardDark : AppTheme.cardLight,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'This Week',
             style: TextStyle(
-              color: AppTheme.textSecondary,
+              color: isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
@@ -72,7 +73,7 @@ class _WeeklyOverviewState extends State<WeeklyOverview> {
               final workout = _weekWorkouts[index];
               final isToday = index == todayIndex;
               
-              return _buildDayCell(index, workout, isToday);
+              return _buildDayCell(index, workout, isToday, isDark);
             }),
           ),
         ],
@@ -80,17 +81,17 @@ class _WeeklyOverviewState extends State<WeeklyOverview> {
     );
   }
 
-  Widget _buildDayCell(int index, Workout? workout, bool isToday) {
+  Widget _buildDayCell(int index, Workout? workout, bool isToday, bool isDark) {
     Color backgroundColor;
     String label = _dayLabels[index];
     
     if (workout == null || workout.isRestDay) {
-      backgroundColor = AppTheme.surfaceDark.withOpacity(0.5);
+      backgroundColor = isDark ? AppTheme.surfaceDark.withOpacity(0.5) : AppTheme.secondaryLight.withOpacity(0.5);
     } else if (workout.muscleGroups.isNotEmpty) {
       final primaryMuscle = workout.muscleGroups.first;
       backgroundColor = AppTheme.getMuscleColor(primaryMuscle);
     } else {
-      backgroundColor = AppTheme.surfaceDark;
+      backgroundColor = isDark ? AppTheme.surfaceDark : AppTheme.secondaryLight;
     }
     
     return Column(
@@ -109,13 +110,13 @@ class _WeeklyOverviewState extends State<WeeklyOverview> {
             child: workout != null && !workout.isRestDay
                 ? Icon(
                     _getMuscleIcon(workout.muscleGroups.first),
-                    color: AppTheme.primaryDark,
+                    color: isDark ? AppTheme.primaryDark : Colors.white,
                     size: 18,
                   )
                 : Text(
                     label,
                     style: TextStyle(
-                      color: AppTheme.textTertiary,
+                      color: isDark ? AppTheme.textTertiary : AppTheme.textTertiaryLight,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),

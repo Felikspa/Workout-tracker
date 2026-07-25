@@ -120,13 +120,15 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
+      backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadData,
           color: AppTheme.accent,
-          backgroundColor: AppTheme.cardDark,
+          backgroundColor: isDark ? AppTheme.cardDark : AppTheme.cardLight,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Column(
